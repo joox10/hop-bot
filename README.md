@@ -1,315 +1,381 @@
-# HOP-Bot v2
+# HOP-Bot
 
-بوت ديسكورد عربي/إنجليزي لإدارة السيرفرات: تذاكر مع تقييم الإداريين، تحذيرات، لوج شامل، جيف أواي، حماية، رد تلقائي، اقتراحات وغيرها.
-مبني بـ **discord.js v14** ويخزّن بياناته سحابيًا على **MongoDB Atlas**.
+![HOP-Bot Banner](./assets/banner.png)
 
-## ما الجديد في هذه النسخة (v12)
-- **إصلاح الأوصاف:** كانت بتظهر إنجليزي لمن يستخدم ديسكورد بالإنجليزي لأن البوت كان بيرفق ترجمة English مع كل وصف. دلوقتي الأوصاف **عربي للجميع** (الترجمة اختيارية: `SLASH_ENGLISH_LOCALIZATION=true`)، واتشال مفتاح لغة `ar` اللي ديسكورد ما يعرفوش.
-- **`embed` أمر مستقل عن `say`:** `say` نص عادي فقط (مع اختيار الروم)، و`embed` ينشئ إمبد خطوة بخطوة: البوت يسألك عن العنوان ثم الوصف في الشات (تخطي / إلغاء)، وفي السلاش نافذة واحدة. اللون والصورة والروم خيارات.
-- اختبار شامل داخل المشروع: `npm test` (على مجلد بيانات مؤقت، لا يلمس بياناتك). وملف `HANDOFF.md` لتكملة الشغل في جلسة جديدة.
+<p align="center">
+  **A Powerful Discord Server Management Bot**
+  <br>
+  Arabic & English Support · Discord.js v14 · MongoDB Atlas
+</p>
 
-## ما الجديد في v11
-- **أعدت كتابة** `user` و`avatar` (مع البانر) و`server` (مع قائمة الرتب) و`edit` (نص أو إمبد) بالعربي الكامل، وحذفت الملفات القديمة المقابلة لها.
-  - `avatar`: يدعم الصورة الافتراضية، وزر لصورة العضو في السيرفر، والبانر بدون خدمات خارجية أو توكن (`h!banner` يشتغل زي ما هو).
-  - `server roles`: مرتبة بالأعلى، وبتجلب الأعضاء لعدّ دقيق (للسيرفرات حتى 3000 عضو) ويحتاج إدارة الرتب.
-  - `edit`: يعدّل في أي روم (`channel`)، ويفتح نافذة معبّأة بالنص القديم في السلاش، وفي البريفكس يطلب النص الجديد (وتقدر تكتب `تخطي` للإبقاء على وصف الإمبد القديم).
-- **المتبقي في `slashcommand27/` (13 ملف):** `rolepanel` و`infobutton` و`apply` و`ticket-setup` و`automod` و`uploadimage`.
-
-## ما الجديد في v10
-- **`settings` أمر واحد** يجمع `shortcut` و`perms` و`lang` و`quotes` (`h!settings perms allow ban @Mod`)، واختصاراتك القديمة شغالة زي ما هي: `h!perms` و`h!shortcut` و`h!lang` و`h!quotes`. (`perms` للمدير فقط، ومحمي من تعطيل نفسه.)
-- **إعادة كتابة مباشرة (من غير الاعتماد على ملفات `slashcommand27/`)** لـ: `autoline` و`feedback` و`suggestions` و`welcome` و`protection` و`autorole` و`bot` — بنفس مفاتيح البيانات اللي بيقراها الكود، ومعاها تحققات جديدة (روابط صالحة، رومات كتابية، عدم التكرار، الرتب الأعلى من البوت أو منك، حدود الأرقام) وأمر `status` يعرض الإعدادات الحالية.
-- بريفكس `h!` بقى يرفض الأرقام خارج المدى المسموح (مثل `h!protection ban on 0`) زي ما ديسكورد بيمنعها في السلاش.
-- **اتحذف** 26 ملف قديم من `slashcommand27/`. المتبقي (20) هو: `rolepanel` و`infobutton` و`apply` و`ticket-setup` و`edit` و`automod` و`user` و`avatar` و`banner` و`server` و`roles` و`uploadimage`، وبيتنقلوا في الدفعات القادمة.
-
-## ما الجديد في v8
-- **إخفاء الأوامر حسب الصلاحية:** أوامر السلاش بقت بتظهر في قائمة `/` لمن يملك صلاحيتها فقط (`default_member_permissions` من صلاحيات كل أمر؛ 38 من 51 أمر مخفية عن العضو العادي). ولو عايز تلغي ده: `HIDE_SLASH_BY_PERMISSION=false`.
-- **`h!help` و`/help` بيعرضوا اللي تقدر تستخدمه بس:** العضو العادي يشوف الأقسام العامة، والإداري يشوف أوامر صلاحياته، والأدمن/المالك يشوف كل شيء. القسم الفاضي بيختفي من القائمة المنسدلة، وإعدادات `h!perms` (تعطيل/سماح لرتبة) بتتحسب.
-- **`h!copy-emoji` للإدارة فقط** (صلاحية إدارة الإيموجي): حدد الروم الذي أُرسل فيه الإيموجي (عادي أو متحرك) والبوت ينسخه لهذا السيرفر. القديم كان متاحًا لأي عضو ومن غير فحص صلاحيات.
-- **الفيدباك والاقتراحات والترحيب:** تصويت الاقتراحات صوت واحد لكل عضو مع تغييره/سحبه (وبدون NaN أو تصويت مزدوج)، والفيدباك يتجاهل رسائل الأوامر ويدعم الصور، والترحيب يكمل حتى لو فشل تتبع الدعوة أو إعطاء الرتبة ونصه حسب لغة السيرفر وبدون ترحيب بالبوتات.
-- **لوج الحماية** بقى نوعًا في نظام اللوج الموحد (`h!logs set protect #روم`) ويحترم الروم الافتراضي وإيقاف النوع.
-- **تنظيف:** `config.js` ← `config/index.js`، حذف ملف مساعد فاضي ومتغيرات ودوال غير مستخدمة من `index.js`، وتسمية ملف فيه مسافة.
-
-## ما الجديد في v7
-- **التحذيرات = قضايا (Cases) بأسلوب Sapphire، بدون عقوبات تلقائية.** `h!warn @عضو 3 السبب` (أو **بالرد على الرسالة المخالفة**): **المرحلة 1** رد أخضر (Container) في الشات فيه السبب والمدة وأزرار للإداريين: 🗑️ إلغاء التحذير، 👁️ تفاصيل/تعديل (نافذة لتعديل المدة بالأيام والسبب والدليل) وزر 🔗 يوديك للرسالة الأصلية. **المرحلة 2** إشعار في خاص العضو (Container أصفر) `لقد تم تحذيرك - القضية 51FeoMb` فيه السبب والانتهاء التلقائي `<t:…:R>` **بدون كشف هوية الإداري**. الإدارة بـ `h!case info|edit|delete <رقم>` و`h!warnings @عضو`، والإعدادات `h!warn-config` (المدة الافتراضية 3 أيام، وإشعار الخاص).
-- **تقييم التذاكر:** رسالة **Container بشريط أخضر** في روم التقييمات: «📩 تقييم جديد مستلم» + منشن الإداري (والرتبة لو حددتها بـ `h!ticket-setup ratings role`) والحقول (التذكرة بالمعرّف المشفّر في code block، المستخدم، المستلم، التقييم)، ويفتح البوت تلقائيًا **خيط** «خيط التقييم — tkt_xxxxxxxx» للملاحظات. تعليق العميل بيتحط في الخيط.
-- **معرّفات التذاكر المشفّرة:** `tkt_8x9Kp2mQ` (HMAC + Base62 عشوائي) بدل أرقام تسلسلية أو Timestamp، مخزّنة في القاعدة مربوطة ببيانات التذكرة. ضيف `TICKET_ID_SECRET` في `.env`.
-- **رسالة الترحيب داخل التذكرة:** إمبد أو نص عادي، وفي الحالتين مع صورة. إعداد عند الإنشاء (`welcome-type` و`welcome_image` في `h!ticket-setup panel`)، وتحويلها لاحقًا من إمبد لنص أو العكس وإضافة/إزالة الصورة بـ `/ticket-setup welcome message_id:… type:text image:https://…` (يعرض معاينة).
-- **`h!dm`:** بدون نص ← استدعاء رسمي للتوجه إلى الإدارة/التذاكر، ومع نص ← رسالتك فقط **من غير** الاستدعاء.
-- **أوصاف الأوامر بالفصحى** (كل الأوامر والخيارات والاختيارات) مع ترجمة English، **وبنية الداشبورد جاهزة**: `locales/ar.json` و`locales/en.json` (`npm run locales`)، وتعديلات كل سيرفر في القاعدة `i18n_<server>_<lang>_<key>`، و`core/slashlang.js` يبني الأوصاف بلغة السيرفر. وصف أوامر السلاش في ديسكورد عام للتطبيق، فلاختيار لغة لكل سيرفر فعّل `COMMAND_SCOPE=guild` (تسجيل الأوامر لكل سيرفر بلغته).
-- **كل الإيموجيات في ملف واحد `config/emojis.js`** (ما فيش إيموجي مكتوب جوه الكود).
-- **إصلاح:** `handlers/events` كان بيتحمّل مرتين فكل حدث (الاقتباس وتقرير التشغيل) كان بيتسجل مرتين.
-
-## ما الجديد في v6
-- **دمج الأوامر:** من 105 أمر إلى **52**؛ الأوامر المتشابهة بقت أمر واحد بعمليات داخلية، مثال: `h!protection ban on 3` و`h!ticket-setup panel` و`h!welcome set` و`h!apply new`. التفاصيل الكاملة في [COMMANDS.md](COMMANDS.md).
-- **`h!help`** رجع بتصميمك الأصلي (لوحة التحكم + قائمة الأقسام + صفحة لكل قسم)، وسطور الأوامر بتتعبّى تلقائيًا بالعربي بما فيها العمليات والخيارات والاختيارات. أقسامه وإيموجياته في `helpCategories.js`، و`h!help <أمر>` لتفاصيل أي أمر.
-- **`h!afk`** (و`.afk`) لكل سيرفر على حدة، بشكل Components V2 ويحسب مدة الغياب.
-- **`h!autoreply`** بشكل Components V2 وقائمة بصفحات، ونوع مطابقة (تامة / يحتوي / يبدأ بـ) ومتغيرات `{user}` `{server}`.
-- **«خط» أو «-»** يرسل البوت الخط ثم يمسح رسالتك. **`h!quotes on/off`** الاقتباس التلقائي شغال في كل الرومات (حتى الجديدة) ومعاه فحص صلاحيات حتى ما يكشفش رومات خاصة.
-- **`h!say`** يرسل في أي روم تختاره (`h!say #روم نص`) أو بخيار `form` لنص طويل، و**`h!hide all`** يخفي كل الرومات بعد تأكيد.
-- **التقديمات** اتعاد بناؤها: منع التقديم المكرر، القرار مرة واحدة فقط، والتعامل مع عضو غادر السيرفر.
-- **تقييم الإداريين** بقى جوه التذاكر فقط، ونظام الضريبة اتشال.
-- **نقل بياناتك للسحابة ثم مسح المحلي:** أول تشغيل مع `MONGODB_URI` بيرفع `Json-db/` تلقائيًا، وبعد التأكد من وصول كل المفاتيح بيمسح الملف المحلي (للاحتفاظ به `KEEP_LOCAL=true`). ولو عندك ملفات متبقية: `node scripts/cleanup-local.js --yes`.
+<p align="center">
+  ![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
+  ![Discord.js](https://img.shields.io/badge/discord.js-v14-blue)
+  ![Database](https://img.shields.io/badge/Database-MongoDB-green)
+  ![Languages](https://img.shields.io/badge/Languages-Arabic%20%7C%20English-orange)
+</p>
 
 ---
 
-## 1) الفكرة العامة
+## Overview
 
-| الجزء | الوظيفة |
+**HOP-Bot** is a feature-rich Discord management bot designed to simplify server administration, moderation, support, and community management.
+
+Built with **Discord.js v14**, HOP-Bot combines a unified command system, advanced ticket management, moderation tools, automated logging, giveaways, protection systems, and cloud-based data storage.
+
+The bot supports both Arabic and English and provides multiple ways to interact with its commands.
+
+## Features
+
+| Feature | Description |
 |---|---|
-| `index.js` | نقطة التشغيل: ينشئ البوت ويحمّل الأنظمة. |
-| `core/` | **قلب النظام**: الأوامر الموحدة والدمج، الصلاحيات، الاختصارات، التذاكر ومعرّفاتها المشفّرة، التقييم، الجيف أواي، اللوج، القضايا، التقديمات، AFK، الرد التلقائي، لغة الأوصاف. |
-| `locales/` | نصوص الأوامر بالعربي والإنجليزي (للداشبورد). |
-| `commands/` | الأوامر الجديدة (ملف واحد لكل أمر، يعمل بـ `/` و `h!`). |
-| `slashcommand27/` | أوامر السلاش القديمة (لسه شغالة، وبتتنقل تدريجيًا لـ `commands/`). |
-| `handlers/` | معالجات الأنظمة القديمة (إنشاء تذكرة، تقديم، اقتراحات...). |
-| `events/` | أحداث البوت (ready, messageCreate). |
-| `db/` | طبقة قاعدة البيانات (MongoDB أو ملفات JSON). |
-| `config/index.js` | قراءة الإعدادات من `.env`. |
-| `config/index.js` | الإعدادات (التوكن والمالك والبريفكس من `.env`). |
-| `config/emojis.js` | **كل الإيموجي** في مكان واحد. |
-| `scripts/migrate-to-mongo.js` | ينقل بياناتك المحلية إلى MongoDB. |
-| `Json-db/` | بياناتك المحلية القديمة (بتتستخدم فقط لو MongoDB مش مفعّل). |
+| 🎫 Ticket System | Advanced tickets with staff claiming, transcripts, and ratings |
+| 🛡️ Moderation | Ban, kick, timeout, warnings, and member management |
+| 📋 Logging | Centralized server event logging with audit log tracking |
+| 🎉 Giveaways | Persistent giveaways with winner selection and rerolls |
+| ⚙️ Permissions | Custom command permissions and role restrictions |
+| 🌐 Localization | Arabic and English server language support |
+| 💬 Auto Reply | Configurable automatic responses |
+| 👋 Welcome System | Automated member welcome messages and roles |
+| 💡 Suggestions | Interactive suggestions with voting |
+| ⭐ Staff Ratings | Member feedback and staff rating statistics |
+| 🔒 Protection | Server protection and security systems |
+| 💤 AFK System | Server-specific AFK status and duration tracking |
+| 📦 Cloud Database | MongoDB Atlas integration |
 
-## 2) الأوامر الموحدة (`/` و `h!` و اختصارات)
+## Screenshots
 
-أي أمر في `commands/` بيشتغل بثلاث طرق من نفس الكود والمنطق والصلاحيات:
+<!-- Add real Discord screenshots here when available. -->
 
-- **سلاش:** `/ban member:@شخص reason:سبب`
-- **بريفكس:** `h!ban @شخص سبب` (البريفكس الافتراضي `h!`)
-- **اختصار مخصص للسيرفر:** مثلًا `حظر @شخص سبب` بعد `h!shortcut add ban حظر`
+### Help Menu
+<!-- ![Help Menu](./docs/images/help-menu.png) -->
 
-وصف كل أمر بالعربي والإنجليزي، ولغة السيرفر بتتحدد بـ `h!lang ar` أو `h!lang en` (الافتراضي عربي).
+### Ticket System
+<!-- ![Ticket System](./docs/images/tickets.png) -->
 
-### الاختصارات
-```
-h!shortcut add ban حظر      ← إضافة اختصار
-h!shortcut remove ban حظر   ← حذف اختصار
-h!shortcut list              ← عرض الاختصارات
-```
-الاختصار كلمة واحدة (بدون مسافات)، ولا يتعارض مع أمر أو اختصار آخر. الاختصارات القديمة المحفوظة عبر `/set-shortcut` لسه شغالة.
+### Moderation & Cases
+<!-- ![Moderation](./docs/images/moderation.png) -->
 
-### صلاحيات الرتب
-```
-h!perms allow ban @Moderator    ← الأمر يشتغل للرتبة دي فقط (أو أكتر من رتبة)
-h!perms deny ban @Member        ← منع رتبة
-h!perms disable ban             ← تعطيل الأمر في السيرفر
-h!perms clear ban               ← رجوع للإعدادات الافتراضية
-h!perms list                    ← عرض الإعدادات
-```
-ترتيب القرار: صاحب البوت/السيرفر/الأدمن مسموح له دايمًا (إلا لو الأمر متعطل) ← الأمر المتعطل ← الرتب الممنوعة ← قائمة السماح ← صلاحية ديسكورد الافتراضية للأمر.
+### Logging System
+<!-- ![Logging](./docs/images/logs.png) -->
 
-### إضافة أمر جديد
-اعمل ملف في `commands/<قسم>/اسم.js`:
-```js
-module.exports = {
-  name: 'ping', aliases: ['بنج'],
-  description: { ar: 'سرعة البوت', en: 'Bot latency' },
-  discordPermissions: [],            // صلاحية ديسكورد الافتراضية
-  options: [{ name: 'text', type: 'string', rest: true, description: { ar: 'نص', en: 'Text' } }],
-  async run(ctx) { return ctx.ok(ctx.t({ ar: 'تمام', en: 'OK' })); },
-};
-```
-ديسكورد بيسمح بـ 100 أمر سلاش كحد أقصى؛ لأي أمر ضيف `slash: false` عشان يبقى بريفكس فقط.
+### Giveaways
+<!-- ![Giveaways](./docs/images/giveaways.png) -->
 
-### قائمة المساعدة `h!help`
-قائمة تفاعلية بتعرض **كل** الأوامر (سلاش وبريفكس والأوامر النصية الخاصة) مقسمة لأقسام مع صفحات:
-- `h!help` — الرئيسية + قائمة اختيار القسم + أزرار التنقل (◀️ الرئيسية ▶️).
-- `h!help ban` — تفاصيل أمر: الاستخدام، أسماء التشغيل، اختصارات السيرفر، الخيارات، الصلاحية، وهل تقدر تستخدمه.
-- `h!help تذكرة` — بحث في الأسماء والأوصاف.
-الأوامر اللي لا تملك صلاحيتها بتظهر بعلامة 🔒. ولو أضفت أمر جديد في `commands/` بيظهر تلقائيًا.
+## Command System
 
-> جرد كامل لكل الأوامر وما يفعله كل واحد واقتراحات الدمج/الحذف: [COMMANDS.md](COMMANDS.md)
+HOP-Bot uses a unified command architecture.
 
-## 3) الأنظمة
+Commands can be executed through three methods:
 
-### التذاكر + تقييم الإداري
-1. `/setup-ticket` لتثبيت البانل، و`/set-ticket-log` لتحديد روم اللوج وروم الـ Transcript.
-2. العضو يفتح تذكرة، وفي التذكرة: **إغلاق / استلام** + قائمة لوحة الدعم (تغيير الاسم، إضافة/إزالة عضو).
-3. الإغلاق بـ `h!close [سبب]` أو الزر (مع تأكيد). بعد الإغلاق: **حذف / فتح / Transcript** (لفريق الدعم فقط).
-4. عند الإغلاق يوصل صاحب التذكرة **رسالة خاصة بتقييم الإداري بالنجوم (1-5)** + تعليق اختياري.
-   الإداري هو المستلم، أو أكتر إداري رد في التذكرة. التقييم بيتبعت لروم التقييمات **ويمنشن الإداري برا الإمبد**، وجوه الإمبد: «فلان قيّم الإداري فلان بـ ⭐⭐⭐⭐».
-5. `h!ticket-ratings set #روم` لتحديد روم التقييمات (أو `on` / `off`)، و`h!ratings [@إداري]` لإحصائيات التقييم.
-6. عند حذف التذكرة بيتحفظ Transcript تلقائيًا في روم الـ Transcript.
+- **Slash Commands:** `/ban`, `/help`, `/ticket-setup`
+- **Prefix Commands:** `h!ban`, `h!help`, `h!ticket-setup`
+- **Custom Aliases:** Server-specific shortcuts.
 
-### التحذيرات والقضايا
-`h!warn @شخص 3 السبب` أو بالرد على رسالة مخالفة `h!warn السبب` — `h!warnings @شخص` — `h!case info|edit|delete <رقم>` — `h!warn-config days 5`.
-كل تحذير قضية برقم قصير عشوائي (مثل `51FeoMb`) فيها العضو والإداري والسبب والمدة والانتهاء ورابط الرسالة الأصلية والدليل. لا توجد عقوبات تلقائية.
+Example:
 
-### اللوج الموحد
-`h!logs default #log` (روم للكل) و`h!logs set messagedelete #msg-log` (روم لنوع معين) و`h!logs off voice` و`h!logs list`.
-الأنواع: حذف/تعديل الرسائل، حذف جماعي، انضمام/خروج عضو، إضافة بوت، النك نيم، إعطاء/سحب رتبة، إنشاء/حذف رتبة، إنشاء/حذف/تعديل روم، حظر، فك حظر، طرد، تايم أوت، الرومات الصوتية، التحذيرات، أوامر الإدارة.
-بيعرف **مين نفّذ الإجراء** من الـ Audit Log.
-
-### الجيف أواي
-`h!gstart 2h 1 Nitro` (مدة، عدد الفائزين، الجائزة — والرتبة المطلوبة للمشاركة تتحدد من السلاش `/gstart` فقط) — `h!gend ID` — `h!greroll ID` — `h!glist`.
-المدة تتحدد بوقت الانتهاء الحقيقي فبتفضل شغالة بعد إعادة التشغيل، والفائزين بيتختاروا بشكل عشوائي عادل من اللي لسه في السيرفر.
-
-### ملف الإيموجي
-افتح `config/emojis.js` وغيّر أي قيمة مرة واحدة، وتتغير في كل البوت:
-```js
-warn: '⚠️',                                      // إيموجي عادي
-warn: '<:trianglewarning:1527931329331728414>',   // إيموجي ديسكورد
+```bash
+h!shortcut add ban حظر
+h!perms allow ban @Moderator
+h!lang en
 ```
 
-## 4) الأوامر الجديدة
+All commands share the same core logic and permission handling wherever supported.
 
-#### إدارة الرومات
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `hide` | `اخفاء` | إخفاء روم عن الأعضاء | ManageChannels |
-| `lock` | `قفل` | قفل روم (منع الأعضاء من الكتابة) | ManageChannels |
-| `unhide` | `اظهار` | إظهار روم مخفي | ManageChannels |
-| `unlock` | `فتح` | فتح روم (السماح بالكتابة) | ManageChannels |
+### Help Command
 
-#### عام
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `help` | `مساعدة` `اوامر` | عرض كل أوامر البوت أو تفاصيل أمر معين | للجميع |
-
-#### الجيف أواي
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `gend` | - | إنهاء جيف أواي الآن واختيار الفائزين | ManageGuild |
-| `glist` (بريفكس فقط) | - | عرض الجيف أواي الشغّال حالياً | ManageGuild |
-| `greroll` | - | اختيار فائزين جدد (بدون تكرار الفائزين السابقين) | ManageGuild |
-| `gstart` | `جيف` | بدء جيف أواي | ManageGuild |
-
-#### اللوج
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `logs` | `لوج` | إعداد نظام اللوج: روم لكل نوع حدث أو روم افتراضي للكل | ManageGuild |
-
-#### الإدارة
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `ban` | `حظر` | حظر عضو من السيرفر (بالمنشن أو الآيدي) | BanMembers |
-| `clear` | `مسح` `حذف-رسائل` | حذف رسائل من الروم (حتى 100، ويمكن تحديد عضو) | ManageMessages |
-| `kick` | `طرد` | طرد عضو من السيرفر (بالمنشن أو الآيدي) | KickMembers |
-| `nickname` | `nick` `نك` | تغيير النك نيم (اتركه فارغًا للحذف) | للجميع |
-| `role` | `رتبة` | إعطاء أو سحب رتبة من عضو | ManageRoles |
-| `timeout` | `ميوت` `كتم` | تايم أوت لعضو (مثال: 10m أو 2h أو 1d، الحد 28 يوم) | ModerateMembers |
-| `unban` | `فك` | إلغاء حظر عضو (بالآيدي) | BanMembers |
-| `untimeout` (بريفكس فقط) | `فك-ميوت` | إلغاء التايم أوت عن عضو | ModerateMembers |
-
-#### الإعدادات
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `lang` | `لغة` | تغيير لغة البوت في السيرفر (عربي / إنجليزي) | ManageGuild |
-| `perms` | `صلاحيات` | تحديد الرتب المسموح لها باستخدام كل أمر | Administrator |
-| `shortcut` | `اختصار` | إدارة اختصارات الأوامر في السيرفر | ManageGuild |
-
-#### التذاكر
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `add-user` (بريفكس فقط) | `اضافة` | إضافة عضو للتذكرة الحالية | للجميع |
-| `claim` | `استلام` | استلام التذكرة الحالية | للجميع |
-| `close` | `اغلاق` | إغلاق التذكرة الحالية (مع سبب اختياري) | للجميع |
-| `delete` | `حذف` | حذف التذكرة الحالية نهائيًا (لفريق الدعم) | للجميع |
-| `ratings` | `تقييماتي` `تقييمات` | إحصائيات تقييم الدعم (لإداري معين أو للكل) | ManageGuild |
-| `remove-user` (بريفكس فقط) | `ازالة` | إزالة عضو من التذكرة الحالية | للجميع |
-| `rename` | `اسم` | تغيير اسم التذكرة الحالية | للجميع |
-| `ticket-ratings` | `روم-التقييمات` | إعداد تقييمات الإداريين بعد إغلاق التذاكر | ManageGuild |
-| `unclaim` (بريفكس فقط) | `الغاء-استلام` | إلغاء استلام التذكرة | للجميع |
-
-#### التحذيرات
-| الأمر | اختصارات جاهزة | الوصف | الصلاحية الافتراضية |
-|---|---|---|---|
-| `clearwarns` (بريفكس فقط) | `مسح-تحذيرات` | مسح كل تحذيرات عضو | ModerateMembers |
-| `unwarn` | `الغاء-تحذير` | حذف تحذير برقمه | ModerateMembers |
-| `warn-config` | `اعدادات-التحذيرات` | إعداد العقوبات التلقائية للتحذيرات | ManageGuild |
-| `warn` | `تحذير` | تحذير عضو (مع عقوبات تلقائية حسب العدد) | ModerateMembers |
-| `warnings` | `تحذيرات` | عرض تحذيرات عضو | ModerateMembers |
-
-### الأوامر القديمة (تعمل أيضًا بالبريفكس والاختصارات والصلاحيات)
-كل أمر سلاش في `slashcommand27/` بيتحوّل **تلقائيًا** (عن طريق `core/legacy.js`) لأمر موحد، يعني:
-- بيشتغل بـ `h!اسم_الأمر` (مثال: `h!say مرحبا` — `h!avatar @شخص` — `h!automod mention-spam 5`).
-- بيقبل **اختصارات مخصصة**: `h!shortcut add say قول`.
-- بيدخل تحت **صلاحيات الرتب**: `h!perms allow say @Moderator` (سواء استُخدم بالسلاش أو بالبريفكس).
-- بيظهر في `h!help`.
-
-ملاحظات: النص الطويل في **نص منتصف الأمر** يُكتب بين علامتي تنصيص `"هكذا"` (آخر قيمة نصية بتاخد باقي الرسالة تلقائيًا). والأوامر اللي بتفتح نافذة (Modal) وهي `rolepanel create` و`apply new` بتشتغل بالسلاش فقط. وأوامر `adminsOnly` القديمة بقت «صلاحية افتراضية: Administrator» وتقدر تسمح لرتبة معينة بها عن طريق `h!perms allow`.
-
-- **Auto-reply**: `/autoreply-add` `/autoreply-list` `/autoreply-remove`
-- **Auto-role**: `/add-button` `/new-panel`
-- **Autoline**: `/add-autoline-channel` `/line-mode` `/remove-autoline-channel` `/set-line`
-- **Feedback**: `/feedback-mode` `/set-feedback-room` `/set-line` `/setup-rating`
-- **General**: `/botinfo` `/copy` `/invite` `/ping` `/set-shortcut` `/support` `/uploadimage` `/userinfo`
-- **Nadeko**: `/add-nadeko-room` `/remove-nadeko-room` `/set-message`
-- **Suggestions**: `/set-line` `/set-suggestions-room` `/suggestion-mode`
-- **System**: `/add-info-button` `/automod` `/autorole-list` `/autorole` `/avatar` `/banner` `/come` `/edit-button-info` `/edit-embed` `/edit-say` `/embed` `/hide-all` `/mute` `/roles` `/say-channel` `/say` `/send` `/server` `/setup-quotes` `/setup-welcome` `/user`
-- **Tax**: `/set-tax-line` `/set-tax-room` `/tax-mode` `/tax`
-- **Ticket**: `/add-ticket-button` `/set-ticket-log` `/setup-ticket` `/to-select`
-- **apply**: `/close-apply` `/dm mode` `/new-apply` `/setup-apply`
-- **protection**: `/anti-ban` `/anti-bots` `/anti-delete-roles` `/anti-delete-rooms` `/logs-status` `/set-logs`
-
-## 5) التشغيل
-
-1. **MongoDB Atlas:** اعمل Cluster مجاني، وفعّل Network Access للـ IP بتاع الاستضافة (أو `0.0.0.0/0`)، وخد الـ Connection String.
-2. انسخ `.env.example` إلى `.env`:
+```bash
+h!help
+h!help ban
+h!help tickets
 ```
-DISCORD_TOKEN=...      # توكن البوت (من Developer Portal)
-OWNER_ID=...           # آيدي حسابك
-MONGODB_URI=...        # رابط MongoDB (لو فاضي: ملفات JSON المحلية)
+
+The interactive help system includes categories, navigation, command descriptions, usage information, and permission visibility.
+
+## Main Systems
+
+### 1. Ticket Management
+
+- Interactive ticket panels.
+- Ticket claiming and staff assignment.
+- Add or remove members.
+- Rename tickets.
+- Close, reopen, and delete tickets.
+- Automatic transcript storage.
+- Private customer rating requests.
+- Staff rating statistics.
+- Encrypted ticket identifiers.
+
+### 2. Moderation & Cases
+
+- Ban and unban members.
+- Kick members.
+- Timeout management.
+- Warning and case management.
+- Warning expiration.
+- Case information, editing, and deletion.
+- Original message references and evidence tracking.
+
+### 3. Logging System
+
+Centralized logging for server events, including:
+
+- Message deletion and editing.
+- Bulk message deletion.
+- Member joins and leaves.
+- Role changes.
+- Channel creation, deletion, and updates.
+- Bans, unbans, kicks, and timeouts.
+- Voice activity.
+- Moderation actions.
+
+The system can identify the responsible user through Discord's Audit Log when available.
+
+### 4. Giveaways
+
+- Start and manage giveaways.
+- Multiple winners.
+- Automatic expiration.
+- Winner rerolls.
+- Persistent giveaway data across restarts.
+
+### 5. Permission Management
+
+Server administrators can configure:
+
+- Allowed roles.
+- Denied roles.
+- Disabled commands.
+- Custom command permissions.
+- Server-specific command shortcuts.
+
+### 6. Localization
+
+HOP-Bot supports Arabic and English.
+
+```bash
+h!lang ar
+h!lang en
+```
+
+Command descriptions and dashboard-ready localization resources are organized in:
+
+```text
+locales/
+├── ar.json
+└── en.json
+```
+
+The dashboard itself is not currently implemented.
+
+## Architecture
+
+The project uses a modular architecture designed to keep command logic, event handling, configuration, and database operations organized.
+
+```text
+HOP-Bot/
+│
+├── commands/          # Unified commands
+├── core/              # Core systems and shared logic
+├── config/            # Configuration and emojis
+├── db/                # Database abstraction
+├── events/            # Discord events
+├── handlers/          # Legacy system handlers
+├── locales/           # Arabic and English translations
+├── scripts/           # Migration and maintenance scripts
+├── slashcommand27/    # Legacy slash commands
+├── Json-db/           # Local JSON database fallback
+│
+├── index.js           # Application entry point
+├── package.json
+├── .env.example
+└── README.md
+```
+
+### Core Components
+
+| Directory | Responsibility |
+|---|---|
+| `commands/` | Unified prefix and slash commands |
+| `core/` | Shared logic, permissions, tickets, cases, and other systems |
+| `config/` | Environment configuration and emoji definitions |
+| `db/` | Database access and abstraction |
+| `events/` | Discord event listeners |
+| `handlers/` | Existing system handlers |
+| `locales/` | Localization resources |
+| `scripts/` | Database migration and maintenance |
+| `slashcommand27/` | Legacy command compatibility |
+| `Json-db/` | Local database fallback |
+
+## Database & Cloud Storage
+
+HOP-Bot supports **MongoDB Atlas** for cloud-based persistent storage.
+
+The database layer supports MongoDB and local JSON storage.
+
+### Automatic Migration
+
+When MongoDB is enabled for the first time, the bot can automatically migrate existing `Json-db/` data.
+
+The migration process is designed to avoid overwriting existing cloud data on subsequent startup operations.
+
+Test the migration first:
+
+```bash
+node scripts/migrate-to-mongo.js --dry-run
+```
+
+Disable automatic migration:
+
+```env
+AUTO_MIGRATE=false
+```
+
+Keep local JSON files:
+
+```env
+KEEP_LOCAL=true
+```
+
+MongoDB is recommended for hosted deployments.
+
+## Installation
+
+### Requirements
+
+- Node.js
+- npm
+- A Discord Application and Bot Token
+- MongoDB Atlas (recommended)
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd HOP-Bot
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env` and configure the required values.
+
+```env
+DISCORD_TOKEN=YOUR_BOT_TOKEN
+OWNER_ID=YOUR_DISCORD_ID
+
+MONGODB_URI=YOUR_MONGODB_CONNECTION_STRING
 MONGODB_DB=hopbot
+
 PREFIX=h!
-CLOUDINARY_CLOUD_NAME= / CLOUDINARY_API_KEY= / CLOUDINARY_API_SECRET=
 ```
-3. `npm install`
-4. **نقل البيانات القديمة:** بيحصل **تلقائيًا** أول تشغيل مع MongoDB: البوت بيرفع ملفات `Json-db/` للسحابة (مرة واحدة لكل قاعدة، ومش بيكتب فوق بيانات السحابة بعد كده). عشان تجرّب الأول من غير ما يكتب حاجة: `node scripts/migrate-to-mongo.js --dry-run`. وللإيقاف: `AUTO_MIGRATE=false`.
-5. `npm start`
 
-على **Code Nexus**: ارفع الملفات (بدون `node_modules` و `.env`) وضيف المتغيرات في Startup/Environment، وشغّل `npm install` من الكونسول.
+Optional Cloudinary configuration:
 
-## 6) صلاحيات البوت (Permissions) و Intents
+```env
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
 
-**Intents (فعّلهم من Developer Portal → Bot):**
-- `Server Members Intent` (Privileged) — الانضمام/الخروج، الرتب، التحذيرات.
-- `Message Content Intent` (Privileged) — الأوامر بالبريفكس والاختصارات، الرد التلقائي، لوج تعديل/حذف الرسائل.
-- غير الـ Privileged: Guilds, Guild Messages, Guild Voice States, Guild Moderation, Guild Invites.
+Never publish your `.env` file or expose your private credentials.
 
-**صلاحيات السيرفر المطلوبة:**
-| الصلاحية | الاستخدام |
-|---|---|
-| View Channels / Send Messages / Embed Links / Attach Files / Read Message History | الردود والإمبد وملفات الـ Transcript |
-| Use External Emojis / Add Reactions | الإيموجي المخصصة وتفاعلات التقييم والاقتراحات |
-| Manage Channels | التذاكر، قفل/إخفاء الرومات، الحماية |
-| Manage Roles | أمر الرتب، الرتب التلقائية، الميوت |
-| Manage Messages | أمر `clear` |
-| Manage Nicknames | أمر النك نيم |
-| Kick Members / Ban Members / Moderate Members | الطرد والحظر والتايم أوت والعقوبات التلقائية |
-| View Audit Log | معرفة منفّذ الإجراء في اللوج والحماية |
-| Manage Server | تتبع الدعوات (اختياري) |
+### 4. Start the Bot
 
-> البوت **لا يحتاج** صلاحية Administrator. تأكد إن رتبة البوت أعلى من الرتب اللي هيديها/يسحبها.
+```bash
+npm start
+```
 
-## 7) هيكل البيانات (مختصر)
+## Discord Configuration
 
-كل قاعدة اسمها زي `ticketDB` هي Collection في MongoDB، وكل مفتاح فيها مستند `{ _id: المفتاح, v: القيمة }`:
+Enable the following privileged intents in the Discord Developer Portal:
 
-| المفتاح | المحتوى |
-|---|---|
-| `triggers_<guild>` / `perms_<guild>` / `lang_<guild>` / `prefix_<guild>` | الاختصارات، صلاحيات الرتب، اللغة، البريفكس |
-| `TICKET-PANEL_<channel>` | بيانات التذكرة (صاحبها، الحالة، المستلم) |
-| `pendingRating_<channel>` / `ratings_<guild>` | طلبات التقييم والتقييمات |
-| `RatingsRoom_<guild>` / `LogsRoom_<guild>` / `TransRoom_<guild>` | رومات التذاكر |
-| `case_<guild>_<id>` / `usercases_<guild>_<user>` / `warnconf_<guild>` | قضايا التحذير وإعداداتها |
-| `tktref_<tkt_id>` | ربط معرّف التذكرة المشفّر ببياناتها |
-| `i18n_<guild>_<lang>_<key>` | تعديلات نصوص الأوامر من الداشبورد |
-| `log_<type>_<guild>` / `log_default_<guild>` / `logoff_<type>_<guild>` | إعدادات اللوج |
-| `giveaways_<guild>` | الجيف أواي |
+- Server Members Intent
+- Message Content Intent
 
-الداشبورد (المرحلة القادمة) هتقرا وتكتب في نفس المفاتيح.
+Other required intents depend on the enabled bot systems.
 
-## 8) أمان وخصوصية
-- التوكن والمفاتيح في `.env` فقط، وما تترفعش لأي مكان. لو اتسربت اعمل لها Reset فورًا.
-- سياسة الخصوصية: [PRIVACY.md](PRIVACY.md) — شروط الاستخدام: [TERMS.md](TERMS.md). ديسكورد بيطلب رابط لكل منهم، فانشرهم على موقعك (أو GitHub Pages) وحط الروابط في Developer Portal.
-- البوت **لا يعمل روابط دعوة** للسيرفرات تلقائيًا.
+### Bot Permissions
 
-## 9) خريطة الطريق
-- [x] التخزين السحابي، `.env`، البريفكس `h!`، نواة الأوامر الموحدة، ملف الإيموجي
-- [x] إدارة (ban/kick/unban/clear/timeout/role/nickname/lock/hide)، التحذيرات، اللوج الموحد، التذاكر + التقييم، الجيف أواي
-- [x] كل الأوامر القديمة بقت تعمل بالبريفكس والاختصارات والصلاحيات (الجسر `core/legacy.js`)
-- [x] دمج الأوامر + help الأصلي + AFK + الرد التلقائي + التقديمات
-- [ ] مراجعة منطق ما تبقى (الحماية، الاقتراحات، الفيدباك، الترحيب) بنفس طريقة التقديمات
-- [ ] لوج الحماية عبر نظام اللوج الموحد
-- [ ] الداشبورد (عربي/إنجليزي): إعدادات كل سيرفر، الاختصارات، صلاحيات الرتب، اللوج، التذاكر، اللغة
+The bot uses Discord permissions according to its enabled functionality.
+
+Important permissions include:
+
+- View Channels
+- Send Messages
+- Embed Links
+- Attach Files
+- Read Message History
+- Manage Channels
+- Manage Roles
+- Manage Messages
+- Manage Nicknames
+- Kick Members
+- Ban Members
+- Moderate Members
+- View Audit Log
+
+**Administrator permission is not required.**
+
+Make sure the bot's role is positioned above the roles it needs to manage.
+
+## Testing
+
+Run the project's test suite:
+
+```bash
+npm test
+```
+
+Tests are designed to use temporary data directories without modifying the original project database.
+
+## Security & Privacy
+
+- Sensitive credentials are stored in environment variables.
+- Database access is handled through the database layer.
+- Ticket identifiers use cryptographic mechanisms.
+- Permission checks protect administrative commands.
+- The bot does not automatically generate server invitation links.
+
+See:
+
+- `PRIVACY.md`
+- `TERMS.md`
+
+## Roadmap
+
+- [x] Unified command architecture.
+- [x] Prefix and slash command support.
+- [x] Arabic and English localization resources.
+- [x] MongoDB cloud storage.
+- [x] Ticket management and staff ratings.
+- [x] Moderation and case management.
+- [x] Centralized logging.
+- [x] Giveaway management.
+- [x] Legacy command compatibility.
+- [ ] Further system reviews and improvements.
+- [ ] Complete dashboard development.
+- [ ] Advanced server configuration dashboard.
+
+## Project Status
+
+HOP-Bot is actively developed, with ongoing improvements to its systems, architecture, and command functionality.
+
+Some legacy commands are still being migrated into the unified command structure.
+
+The web dashboard is planned for a future development phase.
+
+---
+
+<p align="center">
+  **HOP-Bot**
+  <br>
+  Built for Discord Communities.
+  <br><br>
+  © HOP-Bot — All Rights Reserved.
+</p>
