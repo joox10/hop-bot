@@ -1,44 +1,65 @@
+
 const E = require('../config/emojis');
-const { Client, ActivityType, Events, EmbedBuilder } = require("discord.js");
+const { ActivityType, Events, EmbedBuilder } = require("discord.js");
 
 module.exports = {
     name: Events.ClientReady,
     once: true,
+
     async execute(client) {
-        const logChannelId = "1290693445609853010";
+        //------------- تقرير تشغيل البوت --------------//
+        const logChannelId = "1577734112075059350";
         const logChannel = await client.channels.fetch(logChannelId).catch(() => null);
 
         if (!logChannel) {
-            console.error("❌ لم يتم العثور على الروم المحدد.");
-            return;
+            console.error("❌ لم يتم العثور على روم اللوج.");
+        } else {
+            const embed = new EmbedBuilder()
+                .setTitle(`${E.stats} تقرير تشغيل البوت - السيرفرات والأعضاء`)
+                .setColor(0x00FF00)
+                .setTimestamp()
+                .setFooter({
+                    text: `إجمالي السيرفرات: ${client.guilds.cache.size}`
+                });
+
+            let description = "";
+
+            for (const guild of client.guilds.cache.values()) {
+                const entry =
+                    `${E.success} **${guild.name}**\n` +
+                    `${E.members} الأعضاء: \`${guild.memberCount}\`\n\n`;
+
+                if (description.length + entry.length > 4000) {
+                    description += "\n... تم اختصار القائمة بسبب حد طول الرسالة.";
+                    break;
+                }
+
+                description += entry;
+            }
+
+            embed.setDescription(description || "لا توجد سيرفرات.");
+            await logChannel.send({ embeds: [embed] }).catch(console.error);
         }
 
-        const embed = new EmbedBuilder()
-            .setTitle(`${E.stats} تقرير تشغيل البوت - السيرفرات والأعضاء`)
-            .setColor(0x00FF00)
-            .setTimestamp()
-            .setFooter({ text: `إجمالي السيرفرات: ${client.guilds.cache.size}` });
+        //------------- Presence البوت --------------//
+        const applyPresence = () => {
+            const statuses = [
+                `/help • joox.is-a.dev • ${client.guilds.cache.size} servers`,
+                `Developer: @joox.10 • h!help`,
+            ];
 
-        let description = "";
+            client.user.setPresence({
+                status: "online",
+                activities: [{
+                    name: statuses[Math.floor(Math.random() * statuses.length)],
+                    type: ActivityType.Playing
+                }],
+            });
+        };
 
-        for (const [id, guild] of client.guilds.cache) {
-            // تقرير مختصر فقط (الاسم + عدد الأعضاء). تم إيقاف إنشاء روابط دعوة دائمة لكل سيرفر:
-            // ده بيخالف سياسة مطوري ديسكورد ومش مناسب للخصوصية (ممكن يتفعل يدويًا من الأدمن بس).
-            description += `${E.success} **${guild.name}**\n${E.members} الأعضاء: \`${guild.memberCount}\`\n\n`;
-        }
+        applyPresence();
+        setInterval(applyPresence, 15000);
 
-        // التأكد من عدم تجاوز حد الـ 4096 حرف للـ Embed
-        embed.setDescription(description.slice(0, 4096));
-        await logChannel.send({ embeds: [embed] });
-
-        // تفعيل الـ Activity
-        const statuses = ['Developer: joox.10', '/help'];
-        setInterval(() => {
-            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-            client.user.setActivity(randomStatus, { type: ActivityType.Playing });
-        }, 10000);
-
-        client.user.setStatus("online");
         console.log(`🎉 البوت يعمل الآن باسم ${client.user.tag}`);
     },
 };

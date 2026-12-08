@@ -58,7 +58,7 @@ require("./handlers/autorole")(client27)
 ;
 require(`./handlers/create`)(client27);
 require(`./handlers/reset`)(client27);
-
+require('./core/botLogger').mount(client27);
 
 require(`./handlers/info`)(client27)
  
