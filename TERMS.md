@@ -55,8 +55,7 @@ We may restrict or block users or servers that violate these Terms. You may stop
 We may update these Terms; continued use after an update means you accept it. The date above will change.
 
 ### 11. Contact
-**[SUPPORT_SERVER_URL]** or **[EMAIL]** *(replace with your real contact details)*.
-
+**[https://discord.gg/vMXBYj65Mb]** or **[joox10dev@gmail.com]** 
 ---
 
 ## العربية
