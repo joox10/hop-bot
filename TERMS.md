@@ -108,4 +108,4 @@ We may update these Terms; continued use after an update means you accept it. Th
 قد نحدّث هذه الشروط، واستمرارك في الاستخدام بعد التحديث يعني قبولك. وسيتغير التاريخ أعلاه.
 
 ### 11) التواصل
-**[SUPPORT_SERVER_URL]** أو **[EMAIL]** *(استبدلها ببيانات التواصل الحقيقية)*.
+**[https://discord.gg/vMXBYj65Mb]** أو **[joox10dev@gmail.com]** .
