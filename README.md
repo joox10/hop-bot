@@ -2,17 +2,18 @@
 
 ![HOP-Bot Banner](./assets/banner.png)
 
+
 <p align="center">
-  **A Powerful Discord Server Management Bot**
+  <strong>A Powerful Discord Server Management Bot</strong>
   <br>
   Arabic & English Support · Discord.js v14 · MongoDB Atlas
 </p>
 
 <p align="center">
-  ![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
-  ![Discord.js](https://img.shields.io/badge/discord.js-v14-blue)
-  ![Database](https://img.shields.io/badge/Database-MongoDB-green)
-  ![Languages](https://img.shields.io/badge/Languages-Arabic%20%7C%20English-orange)
+  <img src="https://img.shields.io/badge/Node.js-18%2B-green" />
+  <img src="https://img.shields.io/badge/discord.js-v14-blue" />
+  <img src="https://img.shields.io/badge/Database-MongoDB-green" />
+  <img src="https://img.shields.io/badge/Languages-Arabic%20%7C%20English-orange" />
 </p>
 
 ---
@@ -372,8 +373,10 @@ The web dashboard is planned for a future development phase.
 
 ---
 
+
+
 <p align="center">
-  **HOP-Bot**
+  <strong>HOP-Bot</strong>
   <br>
   Built for Discord Communities.
   <br><br>
